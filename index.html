@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>예리의 햄스터 정원</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --mint: #dff8f2;
+      --sky: #d8f0ff;
+      --peach: #ffe4d6;
+      --cream: #fffaf1;
+      --text: #2d2b38;
+      --accent: #ff8aa8;
+      --ham: #f3b876;
+      --ham-dark: #cc8d57;
+      --ham-face: #fff2de;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      font-family: "Gaegu", cursive;
+      color: var(--text);
+      background:
+        radial-gradient(80vmax 80vmax at 10% -10%, #ffffffaa 0%, #ffffff00 70%),
+        radial-gradient(70vmax 70vmax at 110% 120%, #fff7cc99 0%, #fff7cc00 75%),
+        linear-gradient(130deg, var(--mint), var(--sky) 50%, var(--peach));
+      position: relative;
+    }
+
+    .float-bubbles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bubble {
+      position: absolute;
+      border-radius: 999px;
+      background: #ffffff88;
+      filter: blur(1px);
+      animation: bob 8s ease-in-out infinite;
+    }
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-12px) scale(1.05); }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      width: min(980px, 92vw);
+      margin: 28px auto;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      place-items: center;
+    }
+
+    .photo-row {
+      width: min(980px, 92vw);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+      justify-items: center;
+    }
+
+    .title {
+      font-family: "Jua", sans-serif;
+      text-align: center;
+      background: #ffffffc8;
+      border: 3px dashed #ffc8d8;
+      padding: 10px 20px;
+      border-radius: 22px;
+      box-shadow: 0 8px 24px #ffbdd05a;
+      animation: pop-in 900ms cubic-bezier(.15,.9,.25,1.4);
+    }
+
+    .title h1 {
+      margin: 0;
+      font-size: clamp(1.7rem, 3.3vw, 2.6rem);
+      letter-spacing: 0.02em;
+    }
+
+    .title p {
+      margin: 6px 0 0;
+      font-size: clamp(1rem, 2.4vw, 1.3rem);
+    }
+
+    .mode-switch {
+      margin-top: 10px;
+      display: inline-flex;
+      gap: 8px;
+      background: #ffffffcc;
+      border-radius: 999px;
+      padding: 6px;
+      border: 2px solid #ffd7e1;
+    }
+
+    .mode-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-family: "Jua", sans-serif;
+      font-size: 0.95rem;
+      background: transparent;
+      color: #6a5a67;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 10px #ff5d8b55;
+    }
+
+    .photo-card {
+      width: min(470px, 43vw);
+      aspect-ratio: 4 / 5;
+      background: var(--cream);
+      border-radius: 28px;
+      padding: 14px;
+      box-shadow:
+        0 20px 40px #6c8ca431,
+        0 0 0 6px #fff;
+      position: relative;
+      animation: sway 5.2s ease-in-out infinite;
+      transform-origin: center top;
+    }
+
+    .photo-card::before,
+    .photo-card::after {
+      content: "";
+      position: absolute;
+      width: 70px;
+      height: 26px;
+      background: #ffffffcc;
+      border: 2px solid #ffd7e1;
+      top: -10px;
+      border-radius: 6px;
+    }
+
+    .photo-card::before { left: 28px; transform: rotate(-8deg); }
+    .photo-card::after { right: 28px; transform: rotate(10deg); }
+
+    @keyframes sway {
+      0%, 100% { transform: rotate(-1.4deg) translateY(0px); }
+      50% { transform: rotate(1.4deg) translateY(4px); }
+    }
+
+    .photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 20px;
+      display: block;
+      border: 2px solid #ffe9ef;
+    }
+
+    .badge {
+      position: absolute;
+      right: -16px;
+      bottom: -14px;
+      background: var(--accent);
+      color: white;
+      font-family: "Jua", sans-serif;
+      padding: 10px 14px;
+      border-radius: 14px;
+      transform: rotate(-8deg);
+      box-shadow: 0 8px 16px #ff5d8b55;
+      animation: wiggle 2s ease-in-out infinite;
+      font-size: 0.95rem;
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-8deg) scale(1); }
+      25% { transform: rotate(-4deg) scale(1.04); }
+      75% { transform: rotate(-10deg) scale(1.02); }
+    }
+
+    .hamster-zone {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      overflow: hidden;
+    }
+
+    .hamster {
+      position: absolute;
+      width: 86px;
+      height: 60px;
+      transform-origin: center;
+      filter: drop-shadow(0 6px 6px #00000022);
+      animation: bounce 700ms ease-in-out infinite;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .rabbit {
+      position: absolute;
+      width: 90px;
+      height: 66px;
+      transform-origin: center;
+      filter: drop-shadow(0 6px 6px #00000022);
+      animation: bounce 760ms ease-in-out infinite;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .hamster .eye,
+    .hamster .blush,
+    .rabbit .eye,
+    .rabbit .cheek {
+      transition: transform 180ms ease, opacity 180ms ease;
+    }
+
+    .hamster.is-petted .eye {
+      transform: scaleY(0.55);
+    }
+
+    .hamster.is-petted .blush {
+      transform: scale(1.35);
+      opacity: 1;
+    }
+
+    .rabbit .body {
+      position: absolute;
+      width: 64px;
+      height: 40px;
+      background: #fff7fb;
+      border-radius: 28px;
+      left: 12px;
+      top: 18px;
+      border: 2px solid #d9b6c8;
+    }
+
+    .rabbit .face {
+      position: absolute;
+      width: 34px;
+      height: 30px;
+      background: #ffffff;
+      border-radius: 18px;
+      left: 42px;
+      top: 20px;
+      border: 2px solid #d9b6c8;
+    }
+
+    .rabbit .ear {
+      position: absolute;
+      width: 10px;
+      height: 24px;
+      background: #fff7fb;
+      border: 2px solid #d9b6c8;
+      border-radius: 10px;
+      top: 0;
+      transform-origin: bottom center;
+      animation: ear-wiggle 1.7s ease-in-out infinite;
+    }
+
+    .rabbit .ear::after {
+      content: "";
+      position: absolute;
+      width: 4px;
+      height: 14px;
+      left: 1px;
+      top: 4px;
+      background: #ffc5d6;
+      border-radius: 4px;
+    }
+
+    .rabbit .ear.left { left: 48px; }
+    .rabbit .ear.right { left: 62px; animation-delay: 200ms; }
+
+    .rabbit .eye {
+      position: absolute;
+      width: 4px;
+      height: 5px;
+      background: #2d2b38;
+      border-radius: 999px;
+      top: 32px;
+    }
+
+    .rabbit .eye.left { left: 56px; }
+    .rabbit .eye.right { left: 66px; }
+
+    .rabbit .cheek {
+      position: absolute;
+      width: 8px;
+      height: 6px;
+      background: #ff9eb6;
+      border-radius: 50%;
+      top: 39px;
+      opacity: .75;
+    }
+
+    .rabbit .cheek.left { left: 50px; }
+    .rabbit .cheek.right { left: 68px; }
+
+    .rabbit .tail {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: #ffffff;
+      border: 2px solid #d9b6c8;
+      border-radius: 50%;
+      left: 6px;
+      top: 32px;
+    }
+
+    .rabbit .foot {
+      position: absolute;
+      width: 14px;
+      height: 7px;
+      background: #fff;
+      border: 2px solid #d9b6c8;
+      border-radius: 8px;
+      top: 52px;
+      animation: tiny-step 420ms ease-in-out infinite alternate;
+    }
+
+    .rabbit .foot.f1 { left: 30px; }
+    .rabbit .foot.f2 { left: 50px; animation-delay: 160ms; }
+
+    .rabbit.is-petted .eye {
+      transform: scaleY(0.55);
+    }
+
+    .rabbit.is-petted .cheek {
+      transform: scale(1.3);
+      opacity: 1;
+    }
+
+    .hamster .body {
+      position: absolute;
+      width: 62px;
+      height: 44px;
+      background: var(--ham);
+      border-radius: 32px 30px 26px 30px;
+      left: 12px;
+      top: 10px;
+      border: 2px solid var(--ham-dark);
+    }
+
+    .hamster .face {
+      position: absolute;
+      width: 32px;
+      height: 30px;
+      background: var(--ham-face);
+      border-radius: 18px;
+      left: 42px;
+      top: 18px;
+      border: 2px solid var(--ham-dark);
+    }
+
+    .hamster .ear {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #f9b9ad;
+      border: 2px solid var(--ham-dark);
+      border-radius: 50%;
+      top: 12px;
+    }
+
+    .hamster .ear.left { left: 46px; }
+    .hamster .ear.right { left: 58px; }
+
+    .hamster .eye {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: #282828;
+      border-radius: 50%;
+      top: 28px;
+    }
+
+    .hamster .eye.left { left: 54px; }
+    .hamster .eye.right { left: 64px; }
+
+    .hamster .blush {
+      position: absolute;
+      width: 7px;
+      height: 5px;
+      background: #ff90a0;
+      border-radius: 50%;
+      top: 34px;
+      opacity: .8;
+    }
+
+    .hamster .blush.left { left: 49px; }
+    .hamster .blush.right { left: 66px; }
+
+    .hamster .tail {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #f7ceb2;
+      border: 2px solid var(--ham-dark);
+      border-radius: 50%;
+      left: 7px;
+      top: 30px;
+    }
+
+    .hamster .foot {
+      position: absolute;
+      width: 12px;
+      height: 7px;
+      background: #f8d5b8;
+      border: 2px solid var(--ham-dark);
+      border-radius: 8px;
+      top: 48px;
+      animation: tiny-step 380ms ease-in-out infinite alternate;
+    }
+
+    .hamster .foot.f1 { left: 28px; }
+    .hamster .foot.f2 { left: 46px; animation-delay: 180ms; }
+
+    @keyframes tiny-step {
+      from { transform: translateY(0px); }
+      to { transform: translateY(2px); }
+    }
+
+    @keyframes bounce {
+      0%,100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes ear-wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(7deg); }
+    }
+
+    @keyframes pop-in {
+      from { opacity: 0; transform: scale(0.8) translateY(-16px); }
+      to { opacity: 1; transform: scale(1) translateY(0px); }
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: white;
+      transform: rotate(45deg);
+      border-radius: 2px;
+      box-shadow: 0 0 16px #ffffff;
+      animation: twinkle 2.2s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .reaction-pop {
+      position: absolute;
+      font-family: "Jua", sans-serif;
+      font-size: 1.25rem;
+      color: #ff5c8a;
+      text-shadow: 0 2px 6px #ffffffaa;
+      pointer-events: none;
+      z-index: 4;
+      animation: float-up 700ms ease-out forwards;
+    }
+
+    @keyframes float-up {
+      0% { opacity: 0; transform: translate(-50%, -4px) scale(0.6); }
+      20% { opacity: 1; }
+      100% { opacity: 0; transform: translate(-50%, -36px) scale(1.15); }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: .2; transform: rotate(45deg) scale(0.7); }
+      50% { opacity: .9; transform: rotate(45deg) scale(1.25); }
+    }
+
+    @media (max-width: 700px) {
+      .wrap { margin-top: 18px; gap: 12px; }
+      .photo-row {
+        width: 100%;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .photo-card { width: min(500px, 92vw); }
+      .hamster { width: 72px; height: 52px; }
+      .rabbit { width: 76px; height: 56px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="float-bubbles" aria-hidden="true"></div>
+
+  <main class="wrap">
+    <section class="title">
+      <h1 id="gardenTitle">예리의 말랑말랑 햄찌 정원</h1>
+      <p id="gardenSubtitle">오늘도 귀여움이 움직인다!</p>
+      <div class="mode-switch" role="group" aria-label="동물 정원 모드 선택">
+        <button class="mode-btn active" data-mode="hamster" type="button">햄찌정원</button>
+        <button class="mode-btn" data-mode="rabbit" type="button">토끼정원</button>
+      </div>
+    </section>
+
+    <section class="photo-row">
+      <article class="photo-card">
+        <img class="photo" src="yeri.png" alt="사랑스러운 예리" />
+        <div class="badge">YERI IS CUTE</div>
+      </article>
+      <article class="photo-card">
+        <img class="photo" src="yeri2.png" alt="사랑스러운 예리 두 번째 사진" />
+        <div class="badge">YERI IS LOVELY</div>
+      </article>
+    </section>
+  </main>
+
+  <div class="hamster-zone" id="animalZone" aria-hidden="true"></div>
+
+  <script>
+    const zone = document.getElementById('animalZone');
+    const modeButtons = Array.from(document.querySelectorAll('.mode-btn'));
+    const gardenTitle = document.getElementById('gardenTitle');
+    const gardenSubtitle = document.getElementById('gardenSubtitle');
+    const animalCount = window.innerWidth < 700 ? 5 : 8;
+    let currentMode = 'hamster';
+    let animals = [];
+
+    function buildAnimalMarkup(type) {
+      if (type === 'rabbit') {
+        return `
+          <div class="body"></div>
+          <div class="face"></div>
+          <div class="ear left"></div>
+          <div class="ear right"></div>
+          <div class="eye left"></div>
+          <div class="eye right"></div>
+          <div class="cheek left"></div>
+          <div class="cheek right"></div>
+          <div class="tail"></div>
+          <div class="foot f1"></div>
+          <div class="foot f2"></div>
+        `;
+      }
+
+      return `
+        <div class="body"></div>
+        <div class="face"></div>
+        <div class="ear left"></div>
+        <div class="ear right"></div>
+        <div class="eye left"></div>
+        <div class="eye right"></div>
+        <div class="blush left"></div>
+        <div class="blush right"></div>
+        <div class="tail"></div>
+        <div class="foot f1"></div>
+        <div class="foot f2"></div>
+      `;
+    }
+
+    function makeAnimal(type) {
+      const el = document.createElement('div');
+      el.className = type;
+      el.innerHTML = buildAnimalMarkup(type);
+      zone.appendChild(el);
+
+      const state = {
+        x: Math.random() * window.innerWidth,
+        y: 80 + Math.random() * (window.innerHeight - 160),
+        vx: (Math.random() * 1.2 + 0.7) * (Math.random() > 0.5 ? 1 : -1),
+        vy: (Math.random() - 0.5) * 0.5,
+        jump: 0
+      };
+
+      const animal = { type, el, state };
+      el.addEventListener('click', (event) => petAnimal(animal, event));
+      return animal;
+    }
+
+    function spawnAnimals(type) {
+      zone.innerHTML = '';
+      animals = Array.from({ length: animalCount }, () => makeAnimal(type));
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      modeButtons.forEach((btn) => btn.classList.toggle('active', btn.dataset.mode === mode));
+      if (mode === 'rabbit') {
+        gardenTitle.textContent = '예리의 깡총깡총 토끼 정원';
+        gardenSubtitle.textContent = '토끼 친구들이 폴짝폴짝 뛰어놀아요!';
+      } else {
+        gardenTitle.textContent = '예리의 말랑말랑 햄찌 정원';
+        gardenSubtitle.textContent = '오늘도 귀여움이 움직인다!';
+      }
+      spawnAnimals(mode);
+    }
+
+    function petAnimal(animal, event) {
+      const { state } = animal;
+      const dir = state.vx >= 0 ? 1 : -1;
+      state.vx = -(Math.abs(state.vx) + 0.8) * dir;
+      state.vy += (Math.random() - 0.5) * 1.6;
+      state.jump = 22;
+
+      animal.el.classList.add('is-petted');
+      clearTimeout(animal.petTimeoutId);
+      animal.petTimeoutId = setTimeout(() => animal.el.classList.remove('is-petted'), 260);
+
+      makeReaction(event.clientX, event.clientY, animal.type);
+    }
+
+    function makeReaction(x, y, type) {
+      const token = document.createElement('div');
+      token.className = 'reaction-pop';
+      const texts = type === 'rabbit' ? ['❤', '깡총!'] : ['❤', '뽀짝!'];
+      token.textContent = texts[Math.floor(Math.random() * texts.length)];
+      token.style.left = `${x}px`;
+      token.style.top = `${y}px`;
+      zone.appendChild(token);
+      token.addEventListener('animationend', () => token.remove(), { once: true });
+    }
+
+    function tick() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      for (const animal of animals) {
+        const s = animal.state;
+
+        s.x += s.vx;
+        s.y += s.vy + Math.sin((Date.now() + s.x) * 0.002) * 0.15;
+
+        if (s.x < -80 || s.x > w + 80) s.vx *= -1;
+        if (s.y < 40 || s.y > h - 70) s.vy *= -1;
+
+        if (Math.random() < 0.003) {
+          s.vx += (Math.random() - 0.5) * 0.5;
+          s.vx = Math.max(-2, Math.min(2, s.vx));
+        }
+
+        s.vx *= 0.999;
+        if (s.jump > 0.2) s.jump *= 0.82;
+        else s.jump = 0;
+
+        animal.el.style.left = `${s.x}px`;
+        animal.el.style.top = `${s.y}px`;
+        animal.el.style.transform = `translateY(${-s.jump}px) scaleX(${s.vx >= 0 ? 1 : -1})`;
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    function makeBubble() {
+      const b = document.createElement('div');
+      b.className = 'bubble';
+      const size = 18 + Math.random() * 64;
+      b.style.width = `${size}px`;
+      b.style.height = `${size}px`;
+      b.style.left = `${Math.random() * 100}%`;
+      b.style.top = `${Math.random() * 100}%`;
+      b.style.animationDelay = `${Math.random() * 6}s`;
+      b.style.animationDuration = `${6 + Math.random() * 5}s`;
+      document.querySelector('.float-bubbles').appendChild(b);
+    }
+
+    function makeSparkle() {
+      const s = document.createElement('div');
+      s.className = 'sparkle';
+      s.style.left = `${10 + Math.random() * 80}%`;
+      s.style.top = `${8 + Math.random() * 80}%`;
+      s.style.animationDelay = `${Math.random() * 2.1}s`;
+      s.style.animationDuration = `${1.6 + Math.random() * 1.7}s`;
+      document.body.appendChild(s);
+    }
+
+    for (let i = 0; i < 14; i++) makeBubble();
+    for (let i = 0; i < 18; i++) makeSparkle();
+    modeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.mode !== currentMode) setMode(btn.dataset.mode);
+      });
+    });
+    setMode(currentMode);
+    requestAnimationFrame(tick);
+
+    window.addEventListener('resize', () => {
+      for (const animal of animals) {
+        animal.state.x = Math.min(Math.max(animal.state.x, 0), window.innerWidth - 80);
+        animal.state.y = Math.min(Math.max(animal.state.y, 40), window.innerHeight - 70);
+      }
+    });
+  </script>
+</body>
+</html>
