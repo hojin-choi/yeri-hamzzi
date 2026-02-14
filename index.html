@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>예리의 햄스터 정원</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,6 +27,7 @@
       min-height: 100vh;
       overflow: hidden;
       font-family: "Gaegu", cursive;
+      touch-action: manipulation;
       color: var(--text);
       background:
         radial-gradient(80vmax 80vmax at 10% -10%, #ffffffaa 0%, #ffffff00 70%),
@@ -116,6 +117,7 @@
       background: transparent;
       color: #6a5a67;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .mode-btn.active {
@@ -205,6 +207,7 @@
       animation: bounce 700ms ease-in-out infinite;
       pointer-events: auto;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .rabbit {
@@ -216,6 +219,7 @@
       animation: bounce 760ms ease-in-out infinite;
       pointer-events: auto;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .hamster .eye,
